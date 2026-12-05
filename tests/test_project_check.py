@@ -59,6 +59,36 @@ class PublicationChecks(unittest.TestCase):
         self.assertIsNone(checker.ABSOLUTE.search("[来源](https://example.org/source)"))
         self.assertIsNotNone(checker.ABSOLUTE.search("`" + "Z" + ":/private/file.md`"))
 
+    def test_current_repository_passes_integrity_and_decision_architecture_checks(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        errors, count = checker.check(repo_root)
+        self.assertEqual([], errors)
+        self.assertGreater(count, 30)
+        expected_decision_assets = [
+            "sops/01-账号定位与起号基建.md",
+            "sops/02-选题矩阵与SEO排期.md",
+            "sops/03-出脚本与获客钩子.md",
+            "sops/04-审成品视频把关.md",
+            "sops/05-数据诊断与迭代决策.md",
+            "templates/content-brief.md",
+            "knowledge/methods/account-matrix-playbook.md",
+            "knowledge/platforms/wechat.md",
+            "knowledge/platforms/xiaohongshu.md",
+            "knowledge/platforms/douyin.md",
+        ]
+        for rel in expected_decision_assets:
+            self.assertTrue((repo_root / rel).is_file(), f"missing decision asset: {rel}")
+        removed_legacy_assets = [
+            "docs/image-engine.md",
+            "scripts/image_engine.py",
+            "scripts/handoff_check.py",
+            "scripts/handoff_to_job.py",
+            "templates/handoff.md",
+            "templates/delivery-evidence.md",
+        ]
+        for rel in removed_legacy_assets:
+            self.assertFalse((repo_root / rel).exists(), f"legacy asset still present: {rel}")
+
 
 if __name__ == "__main__":
     unittest.main()
