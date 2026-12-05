@@ -80,14 +80,24 @@ class PublicationChecks(unittest.TestCase):
             self.assertTrue((repo_root / rel).is_file(), f"missing decision asset: {rel}")
         removed_legacy_assets = [
             "docs/image-engine.md",
+            "docs/v2-review.md",
+            "docs/verification.md",
             "scripts/image_engine.py",
             "scripts/handoff_check.py",
             "scripts/handoff_to_job.py",
+            "scripts/archive_verify.py",
             "templates/handoff.md",
             "templates/delivery-evidence.md",
+            "examples",
+            "tests/fixtures",
+            "CONTRIBUTING.md",
         ]
         for rel in removed_legacy_assets:
             self.assertFalse((repo_root / rel).exists(), f"legacy asset still present: {rel}")
+        agents_text = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("快捷唤醒指令：「菜单」", agents_text)
+        self.assertIn("现在正在干的事情", agents_text)
+        self.assertIn("已经干完的事情", agents_text)
 
 
 if __name__ == "__main__":

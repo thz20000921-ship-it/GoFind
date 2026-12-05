@@ -32,6 +32,6 @@
 
 ## 证据边界与后台规范
 
-[来源登记](sources.md)、[案例迁移](cases.md) 与 [研究取舍](research-notes.md) 说明底层依据边界。
+[来源登记](sources.md) 说明各公开研究来源的适用边界与访问范围。
 
 平台只读取证读 [工具选择](../docs/tools.md) 与 [浏览器指南](../docs/browser.md)，结论分寸读 [证据规则](../docs/evidence.md)，多产品业务账本读 [业务记忆](../docs/memory.md)。
