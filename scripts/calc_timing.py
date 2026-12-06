@@ -1,4 +1,4 @@
-"""Spoken script timing, clause-length, and AI-jargon checker (no external deps)."""
+"""Spoken script natural timing and anti-AI-slop checker (no external deps)."""
 
 from __future__ import annotations
 
@@ -9,17 +9,17 @@ import sys
 from pathlib import Path
 
 RATES = {
-    "wechat": 3.6,       # 视频号：受众偏成熟，沉稳算账语速（约 3.5~3.8 字/秒）
-    "xiaohongshu": 4.0,  # 小红书：自然交流语速（约 3.8~4.2 字/秒）
-    "douyin": 4.5,       # 抖音：干脆快节奏语速（约 4.5 字/秒）
+    "wechat": 3.8,       # 视频号：自然聊天算账语速（含轻语气词约 3.8 字/秒）
+    "xiaohongshu": 4.1,  # 小红书：朋友交流语速
+    "douyin": 4.5,       # 抖音：干脆聊天语速
 }
-COMMA_PAUSE = 0.20
-PERIOD_PAUSE = 0.35
-MAX_CLAUSE_CHARS = 15
+COMMA_PAUSE = 0.18
+PERIOD_PAUSE = 0.32
+MAX_CLAUSE_CHARS = 20  # 允许带自然口语垫词（呢/啊/嘛/一下试试），仅拦截真正断气的书面超长句
 
 AI_SLOP_PATTERNS = (
     "赋能", "闭环", "抓手", "颗粒度", "底层逻辑", "组合拳", "生态位",
-    "你是否还在为", "在当今", "随着", "总而言之", "综上所述", "值得注意的是",
+    "你是否还在为", "在当今", "总而言之", "综上所述", "值得注意的是",
     "话不多说", "今天给大家分享", "接下来让我们", "不仅仅是", "更是通往", "进行优化", "加以调整",
 )
 
@@ -56,14 +56,12 @@ def analyze_lines(lines: list[str], platform: str = "wechat", rate: float | None
         clauses = [c.strip() for c in CLAUSE_SPLIT.split(line) if c.strip()]
         long_clauses = [c for c in clauses if count_spoken_units(c) > MAX_CLAUSE_CHARS]
         if long_clauses:
-            warnings.append(f"第{idx}行存在超过{MAX_CLAUSE_CHARS}字的长分句（上嘴易喘不过气）：{long_clauses[0]}")
-        if comma_count >= 3 and len(PERIODS.findall(line)) <= 1:
-            warnings.append(f"第{idx}行一逗到底（逗号≥3个），请拆成干脆短句")
+            warnings.append(f"第{idx}行存在超过{MAX_CLAUSE_CHARS}字的书面长分句（上嘴拗口）：{long_clauses[0]}")
+        if comma_count >= 4 and len(PERIODS.findall(line)) <= 1:
+            warnings.append(f"第{idx}行连续4个以上逗号未断句，建议自然换气断句")
         for slop in AI_SLOP_PATTERNS:
             if slop in line:
                 warnings.append(f"第{idx}行命中AI腔/套话词「{slop}」，请改成真人唠嗑大白话")
-        if duration > 6.5:
-            warnings.append(f"第{idx}行单段长达 {duration:.1f}s（>6.5s），画面易单调划走，建议切分画面")
 
         rows.append({
             "index": idx,
@@ -74,11 +72,10 @@ def analyze_lines(lines: list[str], platform: str = "wechat", rate: float | None
             "text": line,
         })
 
-    if target_seconds is not None and abs(cursor - target_seconds) > 2.0:
+    if target_seconds is not None and abs(cursor - target_seconds) > 5.0:
         diff = cursor - target_seconds
-        action = "删减水词" if diff > 0 else "补充实证细节或调准预设秒数"
         warnings.append(
-            f"实算总时长 {cursor:.1f}s 与预设 {target_seconds:.1f}s 相差 {abs(diff):.1f}s，请{action}（严禁靠硬赶语速糊弄）"
+            f"实算总时长 {cursor:.1f}s 与参考时长 {target_seconds:.1f}s 相差 {abs(diff):.1f}s（请调整信息点数量或直接更新预设秒数，严禁为了凑秒数抠掉活人语气词变成电报腔！）"
         )
 
     return {
@@ -92,12 +89,12 @@ def analyze_lines(lines: list[str], platform: str = "wechat", rate: float | None
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="核算口播脚本字数、物理秒数，并拦截长难句与AI套话")
-    parser.add_argument("lines", nargs="*", help="逐段或逐句口播台词")
+    parser = argparse.ArgumentParser(description="按真人自然聊天语速实算秒数，拦截书面长难句与AI套话（不抠除自然口语词）")
+    parser.add_argument("lines", nargs="*", help="逐段口播台词")
     parser.add_argument("--file", type=Path, help="按行读取纯文本台词文件（UTF-8）")
     parser.add_argument("--platform", choices=tuple(RATES), default="wechat")
     parser.add_argument("--rate", type=float, help="自定义每秒字数")
-    parser.add_argument("--target", type=float, help="预设目标总秒数，用于校验是否超时或过短")
+    parser.add_argument("--target", type=float, help="可选参考秒数（原则：先顺嘴说人话再算实长，不削足适履抠语气词）")
     parser.add_argument("--json", action="store_true", help="以 JSON 输出结果")
     args = parser.parse_args(argv)
 
@@ -112,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 
-    print(f"平台语速：{result['platform']} ({result['rate']} 字/秒)｜总计：{result['total_seconds']}s / {result['total_units']} 字\n")
+    print(f"平台语速：{result['platform']} ({result['rate']} 字/秒)｜实算总长：{result['total_seconds']}s / {result['total_units']} 字\n")
     print("| 秒数区间 | 字数 | 单段秒 | 口播台词 |")
     print("| --- | --- | --- | --- |")
     for row in result["rows"]:
@@ -122,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         for w in result["warnings"]:
             print(f"- {w}")
         return 1
-    print("\nPASS：句长、气口、去AI套话与时长核算通过。")
+    print("\nPASS：自然气口、去AI套话与物理时长核算通过。")
     return 0
 
 
