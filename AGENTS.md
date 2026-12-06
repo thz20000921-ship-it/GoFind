@@ -5,18 +5,41 @@
 
 ---
 
-## 快捷唤醒指令：「菜单」（交互式小游戏指挥台）
+## 快捷唤醒指令：「菜单」
 
-当用户在新开对话框或任意时刻输入 **「菜单」**（或“看板 / 进度”）时，**严禁输出潦草寒酸的纯文字无序列表**，必须按以下两步渲染交互式指挥台面板：
+当用户在新开对话框或任意时刻输入 **「菜单」** 时，只需干净利落展示本项目的 **6 大核心功能卡片**，严禁堆砌多余文字、口号或复杂页签：
 
-1. **实时扫描本地工作台**：检查 `workspaces/` 下现有的全部业务子目录，读取各自的 `INDEX.md` 与 `PROFILE.md`，提取真实进行中项目（名称、聚焦平台、所处关卡 1～5、当前状态、唯一待办）与已完成战果（已完成节点、累计真实加微人数、累计成交单数）。
-2. **渲染网页小游戏级交互指挥台（优先内嵌 HTML Widget）**：
-   - **在支持 `generative_ui` / `<agent-embed>` 的界面中（如 Antigravity）**：
-     1. 先读取 `generative_ui` Skill 与本仓库标准母版 [menu-widget.html](templates/menu-widget.html)；
-     2. 将第 1 步实查得到的进度数据填入母版中的 `MENU_DATA` 对象（无项目时保持空数组 `[]`，绝不捏造假数据）；
-     3. 用原生 `write_file` 工具（附 `ArtifactMetadata: {UserFacing: true, RequestFeedback: false, Summary: "GoFind 获客作战交互指挥台"}`）写入当前会话 `<Artifact Directory Path>/gofind-menu.html`；
-     4. 在聊天回复中直接内嵌 `<agent-embed src="file:///<artifact_path>/gofind-menu.html"></agent-embed>`，下方仅附一句简短行动引导，**不重复罗列面板内已有的文字清单**！
-   - **仅在不支持 HTML 渲染的纯文本终端（CLI）中**：回退使用带关卡徽章的紧凑 Markdown 表格展示「`🎮 技能出击 [0]~[5]`｜`🔥 正在闯关`｜`🏆 战果图鉴`」三块内容。
+- **在支持 `generative_ui` / `<agent-embed>` 的界面中（如 Antigravity）**：
+  1. 读取 `generative_ui` Skill 与标准母版 [menu-widget.html](templates/menu-widget.html)；
+  2. 原样用 `write_file` 工具（附 `ArtifactMetadata: {UserFacing: true, RequestFeedback: false, Summary: "GoFind 功能菜单"}`）写入当前会话 `<Artifact Directory Path>/gofind-menu.html`；
+  3. 在聊天回复中直接内嵌 `<agent-embed src="file:///<artifact_path>/gofind-menu.html"></agent-embed>` 即可，**正文不重复抄写卡片文字**。
+- **在不支持 HTML 渲染的纯文本终端（CLI）中**：仅回退输出以下 6 行极简 Markdown 表格：
+
+| 编号 | 功能名称 | 用途说明 |
+| --- | --- | --- |
+| `01` | **账号定位** | 摸同行、定卖点、搭主页 |
+| `02` | **挖关键词** | 挖搜索词、排 1～3 条选题 |
+| `03` | **写文案** | 出真人日常白话视频脚本 |
+| `04` | **审视频** | 预估流量获客、重审台词与细节 |
+| `05` | **看数据** | 分析后台数据、定下一步与投流 |
+| `06` | **项目管理** | 新建/切换产品档案，查看进度 |
+
+---
+
+## 六大功能直达路由
+
+用户输入上述功能名称（或编号 `01`～`06`）时，直接进入对应工作卡：
+
+| 功能入口 | 加载操盘卡 / 动作 | 业务落盘位置 |
+| --- | --- | --- |
+| **01 · 账号定位** | [01-账号定位与起号基建](sops/01-账号定位与起号基建.md) | `research/`、`PROFILE.md` |
+| **02 · 挖关键词** | [02-选题矩阵与SEO排期](sops/02-选题矩阵与SEO排期.md) | `research/`、`INDEX.md` |
+| **03 · 写文案** | [03-出脚本与获客钩子](sops/03-出脚本与获客钩子.md) + [日常白话脚本卡](knowledge/methods/spoken-script-craft.md) | `references/`、`briefs/` |
+| **04 · 审视频** | [04-审成品视频把关](sops/04-审成品视频把关.md) | `briefs/` |
+| **05 · 看数据** | [05-数据诊断与迭代决策](sops/05-数据诊断与迭代决策.md) | `analytics/`、`INDEX.md` |
+| **06 · 项目管理** | 扫描 `workspaces/` 下现有产品目录，新建/切换产品档案（参照 [业务模板](templates/business.md)），汇报当前推进事项与已完成记录 | `workspaces/<业务>/` |
+
+按具体问题从 [知识库导航](knowledge/INDEX.md) 调取对应的商业获客方法卡与平台专卡（说大白话，不背书名）；取证与记忆边界见 [操盘工作流](docs/operations.md) · [业务记忆](docs/memory.md) · [证据规则](docs/evidence.md) · [浏览器只读取证](docs/browser.md) · [工具选择](docs/tools.md)。
 
 ---
 
@@ -28,13 +51,3 @@
 4. **有定力有主心骨，绝不当一问就怂的墙头草**：动笔前写死获客武器类型与定长硬依据；一旦过审定时，哪怕你追问“确定没问题吗？30秒会不会太短？”，**无新反证必须硬气讲清依据坚持原判**，绝不顺杆爬认怂让你白干！
 5. **小步科学试错，绝不瞎派 10 条苦力活**：未跑出真实加微前，**每次只排 1～3 条最小试错组**探路，拍前算明账目。
 6. **真数据破案 + 自然流跑通再小额加热放大**：严格区分实查事实、运营判断与待测假设，缺项直说「未知」；自然流跑出真实加微询单后，精准给出微信豆 / 薯条 / DOU+ 小额阶梯加热与半程止损方案。
-
----
-
-## 项目五大清晰分类路由
-
-1. **实战操盘卡（`sops/`）**：按 `[1]～[5]` 阶段加载对应 SOP。
-2. **获客知识大脑（`knowledge/`）**：按问题从 [知识库导航](knowledge/INDEX.md) 调取 11 张商业获客方法卡与三端平台专卡（说大白话，不背书名）。
-3. **标准锁死模板（`templates/`）**：[脚本与锁死审片单](templates/content-brief.md) · [业务底牌与进度总控板](templates/business.md) · [单次记录](templates/task.md)。
-4. **取证与记忆规范（`docs/`）**：[操盘工作流](docs/operations.md) · [业务记忆](docs/memory.md) · [证据规则](docs/evidence.md) · [浏览器只读取证](docs/browser.md) · [工具选择](docs/tools.md)。
-5. **实时业务工作台（`workspaces/<业务>/`）**：每干完一步必须实时更新对应业务的 `INDEX.md`（同步刷新「正在干的事」与「已经干完的事」），确保随时输入 **「菜单」** 账目精准无误。
