@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- 顶部单行控制栏：小游戏状态徽章 + 三页签切换 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          🎯 GoFind 指挥台
+        </span>
+        <span id="focus-badge" class="text-xs text-[var(--muted-foreground)] truncate">
+          主阵地：微信视频号
+        </span>
+      </div>
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" role="tablist">
+        <button data-tab="skills" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">
+          🎮 技能出击
+        </button>
+        <button data-tab="active" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">
+          🔥 正在闯关 <span id="active-count" class="ml-0.5 font-mono">0</span>
+        </button>
+        <button data-tab="done" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">
+          🏆 战果图鉴 <span id="done-count" class="ml-0.5 font-mono">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 页签 1：技能出击（2x3 闯关技能卡网格） -->
+    <div id="panel-skills" class="space-y-2.5">
+      <div id="skill-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+
+      <!-- 底部指令装填槽 -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs text-[var(--muted-foreground)]" id="slot-label">点击上方任意关卡卡装填指令，或直接在下方对话框回编号 [0]~[5]</div>
+          <div class="text-xs font-mono text-[var(--foreground)] truncate mt-0.5" id="slot-cmd">0 我要推的第一款产品是：[填产品与卖点]，从0起视频号获客</div>
+        </div>
+        <button id="copy-btn" class="shrink-0 px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 active:scale-95 transition cursor-pointer">
+          📋 复制口令
+        </button>
+      </div>
+    </div>
+
+    <!-- 页签 2：正在闯关（实时进行中的业务盘子与关卡进度条） -->
+    <div id="panel-active" class="hidden space-y-2"></div>
+
+    <!-- 页签 3：战果图鉴（已完成历史与加微成交战绩） -->
+    <div id="panel-done" class="hidden space-y-2"></div>
+  </div>
+
+  <script>
+    // === Agent 每次生成菜单时，将实时扫描 workspaces/ 的结果替换进 MENU_DATA ===
+    const MENU_DATA = {
+      focusPlatform: "微信视频号（单点打穿模式）",
+      totalLeads: 0,
+      totalDeals: 0,
+      activeProjects: [
+        // 示例结构（无项目时保持空数组 []）：
+        // {
+        //   name: "AI电商客服本地版",
+        //   platform: "微信视频号",
+        //   stageIndex: 3, // 1:定位基建 2:搜词排期 3:出脚本 4:审成片 5:24h破案
+        //   statusText: "第1组2条脚本待开拍",
+        //   nextAction: "你真人实拍+做动画，拍完发来走四维严审",
+        //   quickCmd: "4 视频我拍好做完动画了，按运营四维标准严审一遍："
+        // }
+      ],
+      completedLogs: [
+        // 示例结构（无记录时保持空数组 []）：
+        // { date: "2026-12-06", project: "AI电商客服", summary: "完成视频号0粉定位与卖货主页四件套", badge: "基建通关" }
+      ]
+    };
+
+    const SKILLS = [
+      {
+        code: "1",
+        tag: "STAGE 01",
+        icon: "🧭",
+        title: "0粉起号与买点基建",
+        desc: "电脑微信联动扒同行暗线，算透省钱真账，配齐主页与导微通道",
+        cmd: "1 帮我做0粉起号定位、提炼省钱买点，先给我电脑微信视频号侦察词单"
+      },
+      {
+        code: "2",
+        tag: "STAGE 02",
+        icon: "🎯",
+        title: "挖搜索词与排试错组",
+        titleSub: "1~3条小步探路",
+        desc: "挖微信搜一搜高购买意图词，用三大卖货武器排1~3条最小试错组",
+        cmd: "2 帮我挖微信搜一搜高意向词，排本轮 1~3 条最小试错计划"
+      },
+      {
+        code: "3",
+        tag: "STAGE 03",
+        icon: "✍️",
+        title: "出日常白话获客脚本",
+        desc: "核准双真实流程，写不端架子不演小品的顺嘴台词，字数随你定",
+        cmd: "3 按排期给我出第1条真人×动画获客脚本（日常白话，对准真实流程）"
+      },
+      {
+        code: "4",
+        tag: "STAGE 04",
+        icon: "🎬",
+        title: "运营联动四维审成片",
+        desc: "预估流量破池与获客力，六亲不认二次回炉台词，严查遮挡与限流雷",
+        cmd: "4 成片做好了，按运营四维联审帮我严把关（预估流量获客+重审台词细节）："
+      },
+      {
+        code: "5",
+        tag: "STAGE 05",
+        icon: "📊",
+        title: "看数据破案与投流放大",
+        desc: "24h/48h对账审片预估抓真病根，跑出加微赢家给微信豆加热与止损线",
+        cmd: "5 视频发满24/48小时了，给你详细数据与加微情况，帮我破案定下一步："
+      },
+      {
+        code: "0",
+        tag: "NEW GAME",
+        icon: "🚀",
+        title: "新建 / 切换产品盘子",
+        desc: "开启一款新软件或新产品的独立获客档案，从第1关打穿视频号",
+        cmd: "0 我要推的新产品是：[填写产品功能、卖给谁、怎么收费]，马上建档开干！"
+      }
+    ];
+
+    const STAGES = ["1.基建", "2.排词", "3.脚本", "4.审片", "5.破案"];
+    let currentTab = "skills";
+    let selectedCode = "0";
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "tab-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition cursor-pointer"
+          : "tab-btn px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer";
+      });
+      document.getElementById("panel-skills").classList.toggle("hidden", tab !== "skills");
+      document.getElementById("panel-active").classList.toggle("hidden", tab !== "active");
+      document.getElementById("panel-done").classList.toggle("hidden", tab !== "done");
+    }
+
+    function equipCmd(code, title, cmd) {
+      selectedCode = code;
+      document.getElementById("slot-label").textContent = `⚡ 已装填 [${code}] ${title} —— 点右侧复制后粘贴到聊天框发送：`;
+      document.getElementById("slot-cmd").textContent = cmd;
+      const copyBtn = document.getElementById("copy-btn");
+      copyBtn.textContent = "📋 复制口令";
+      renderSkills();
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById("skill-grid");
+      grid.innerHTML = "";
+      SKILLS.forEach((s) => {
+        const isSelected = s.code === selectedCode;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = [
+          "text-left p-2.5 rounded-lg border transition cursor-pointer flex flex-col justify-between gap-1.5 min-w-0",
+          isSelected
+            ? "bg-[var(--secondary)] border-[var(--primary)] ring-1 ring-[var(--primary)]"
+            : "bg-[var(--card)] border-[var(--card-border)] hover:border-[var(--primary)]"
+        ].join(" ");
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1 w-full">
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-[var(--foreground)] truncate">
+              <span>${s.icon}</span>
+              <span>[${s.code}] ${s.title}</span>
+            </span>
+            <span class="shrink-0 px-1.5 py-0.5 rounded text-xs font-mono text-[var(--muted-foreground)] border border-[var(--card-border)]">${s.tag}</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug line-clamp-2">${s.desc}</p>
+        `;
+        card.addEventListener("click", () => equipCmd(s.code, s.title, s.cmd));
+        grid.appendChild(card);
+      });
+    }
+
+    function renderActive() {
+      const box = document.getElementById("panel-active");
+      box.innerHTML = "";
+      if (!MENU_DATA.activeProjects.length) {
+        box.innerHTML = `
+          <div class="p-4 rounded-lg border border-dashed border-[var(--card-border)] bg-[var(--card)] text-center space-y-2">
+            <div class="text-sm font-semibold text-[var(--foreground)]">🕹️ 当前暂无进行中的产品存档</div>
+            <div class="text-xs text-[var(--muted-foreground)]">工作台已清理就绪！直接告诉我你要推的第一款产品，立即开启视频号 0 粉打穿战役。</div>
+            <button type="button" id="empty-start-btn" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              🚀 装填「新建产品盘子」口令
+            </button>
+          </div>
+        `;
+        document.getElementById("empty-start-btn").addEventListener("click", () => {
+          setTab("skills");
+          const s0 = SKILLS.find((x) => x.code === "0");
+          equipCmd(s0.code, s0.title, s0.cmd);
+        });
+        return;
+      }
+
+      MENU_DATA.activeProjects.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-2";
+        const stepsHtml = STAGES.map((label, idx) => {
+          const stepNum = idx + 1;
+          const done = stepNum < p.stageIndex;
+          const current = stepNum === p.stageIndex;
+          const cls = current
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold"
+            : done
+            ? "bg-[var(--secondary)] text-[var(--foreground)]"
+            : "text-[var(--muted-foreground)] border border-[var(--card-border)]";
+          return `<span class="px-2 py-0.5 rounded text-xs font-mono ${cls}">${done ? "✓ " : ""}${label}</span>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-[var(--foreground)]">📦 ${p.name} <span class="font-normal text-[var(--muted-foreground)]">｜${p.platform}</span></div>
+            <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--foreground)]">${p.statusText}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">${stepsHtml}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--card-border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">👉 眼下唯一待办：<span class="text-[var(--foreground)] font-medium">${p.nextAction}</span></div>
+            ${p.quickCmd ? `<button type="button" class="proj-cmd-btn px-2.5 py-1 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">复制推进口令</button>` : ""}
+          </div>
+        `;
+        if (p.quickCmd) {
+          card.querySelector(".proj-cmd-btn").addEventListener("click", (e) => {
+            navigator.clipboard?.writeText(p.quickCmd);
+            e.currentTarget.textContent = "✅ 已复制！";
+          });
+        }
+        box.appendChild(card);
+      });
+    }
+
+    function renderDone() {
+      const box = document.getElementById("panel-done");
+      box.innerHTML = "";
+      const statsBar = document.createElement("div");
+      statsBar.className = "grid grid-cols-3 gap-2";
+      statsBar.innerHTML = `
+        <div class="p-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">已通关节点</div>
+          <div class="text-sm font-bold font-mono text-[var(--foreground)]">${MENU_DATA.completedLogs.length}</div>
+        </div>
+        <div class="p-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">累计精准加微</div>
+          <div class="text-sm font-bold font-mono text-[var(--foreground)]">${MENU_DATA.totalLeads} 人</div>
+        </div>
+        <div class="p-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">累计成交战果</div>
+          <div class="text-sm font-bold font-mono text-[var(--foreground)]">${MENU_DATA.totalDeals} 单</div>
+        </div>
+      `;
+      box.appendChild(statsBar);
+
+      if (!MENU_DATA.completedLogs.length) {
+        const empty = document.createElement("div");
+        empty.className = "p-3 rounded-lg border border-dashed border-[var(--card-border)] text-center text-xs text-[var(--muted-foreground)]";
+        empty.textContent = "暂无已完成历史战果 —— 开启首个产品通关第 1 步后自动点亮图鉴！";
+        box.appendChild(empty);
+        return;
+      }
+
+      const list = document.createElement("div");
+      list.className = "space-y-1.5";
+      MENU_DATA.completedLogs.slice(0, 5).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-xs";
+        row.innerHTML = `
+          <div class="min-w-0 flex-1 truncate">
+            <span class="font-mono text-[var(--muted-foreground)] mr-1.5">${item.date}</span>
+            <span class="font-semibold text-[var(--foreground)] mr-1.5">[${item.project}]</span>
+            <span class="text-[var(--foreground)]">${item.summary}</span>
+          </div>
+          <span class="shrink-0 px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] font-medium">✓ ${item.badge || "已完成"}</span>
+        `;
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+    }
+
+    document.getElementById("focus-badge").textContent = MENU_DATA.focusPlatform;
+    document.getElementById("active-count").textContent = MENU_DATA.activeProjects.length;
+    document.getElementById("done-count").textContent = MENU_DATA.completedLogs.length;
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
+    document.getElementById("copy-btn").addEventListener("click", async (e) => {
+      const text = document.getElementById("slot-cmd").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        e.currentTarget.textContent = "✅ 已复制，直接粘贴发送！";
+      } catch {
+        e.currentTarget.textContent = "请手动选中复制左侧口令";
+      }
+    });
+
+    selectedCode = MENU_DATA.activeProjects.length ? "3" : "0";
+    renderSkills();
+    renderActive();
+    renderDone();
+    setTab("skills");
+  </script>
+</body>
+</html>

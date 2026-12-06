@@ -71,6 +71,7 @@ class PublicationChecks(unittest.TestCase):
             "sops/04-审成品视频把关.md",
             "sops/05-数据诊断与迭代决策.md",
             "templates/content-brief.md",
+            "templates/menu-widget.html",
             "knowledge/methods/account-matrix-playbook.md",
             "knowledge/methods/spoken-script-craft.md",
             "scripts/calc_timing.py",
@@ -98,8 +99,8 @@ class PublicationChecks(unittest.TestCase):
             self.assertFalse((repo_root / rel).exists(), f"legacy asset still present: {rel}")
         agents_text = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("快捷唤醒指令：「菜单」", agents_text)
-        self.assertIn("现在正在干的事情", agents_text)
-        self.assertIn("已经干完的事情", agents_text)
+        self.assertIn("menu-widget.html", agents_text)
+        self.assertIn("agent-embed", agents_text)
 
 
 if __name__ == "__main__":
