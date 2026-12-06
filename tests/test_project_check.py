@@ -70,6 +70,7 @@ class PublicationChecks(unittest.TestCase):
             "sops/03-出脚本与获客钩子.md",
             "sops/04-审成品视频把关.md",
             "sops/05-数据诊断与迭代决策.md",
+            "sops/06-项目管理与进度看板.md",
             "templates/content-brief.md",
             "templates/menu-widget.html",
             "knowledge/methods/account-matrix-playbook.md",

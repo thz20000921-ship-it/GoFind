@@ -37,7 +37,9 @@
 | **03 · 写文案** | [03-出脚本与获客钩子](sops/03-出脚本与获客钩子.md) + [日常白话脚本卡](knowledge/methods/spoken-script-craft.md) | `references/`、`briefs/` |
 | **04 · 审视频** | [04-审成品视频把关](sops/04-审成品视频把关.md) | `briefs/` |
 | **05 · 看数据** | [05-数据诊断与迭代决策](sops/05-数据诊断与迭代决策.md) | `analytics/`、`INDEX.md` |
-| **06 · 项目管理** | 扫描 `workspaces/` 下现有产品目录，新建/切换产品档案（参照 [业务模板](templates/business.md)），汇报当前推进事项与已完成记录 | `workspaces/<业务>/` |
+| **06 · 项目管理** | [06-项目管理与进度看板](sops/06-项目管理与进度看板.md) | `workspaces/<业务>/` |
+
+**多窗口并行铁律**：你常开多个窗口分别负责挖词、写文案、审视频、看数据。任何窗口在执行任务前，**必须先读取 `workspaces/`（多产品时看 `workspaces/CURRENT.txt` 锁定的当前产品）磁盘上最新的 `PROFILE.md` 与 `INDEX.md`**，干完活同步落盘更新，确保所有窗口实时共享最新情报，绝不脱节。
 
 按具体问题从 [知识库导航](knowledge/INDEX.md) 调取对应的商业获客方法卡与平台专卡（说大白话，不背书名）；取证与记忆边界见 [操盘工作流](docs/operations.md) · [业务记忆](docs/memory.md) · [证据规则](docs/evidence.md) · [浏览器只读取证](docs/browser.md) · [工具选择](docs/tools.md)。
 
