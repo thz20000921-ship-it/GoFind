@@ -72,6 +72,8 @@ class PublicationChecks(unittest.TestCase):
             "sops/05-数据诊断与迭代决策.md",
             "templates/content-brief.md",
             "knowledge/methods/account-matrix-playbook.md",
+            "knowledge/methods/spoken-script-craft.md",
+            "scripts/calc_timing.py",
             "knowledge/platforms/wechat.md",
             "knowledge/platforms/xiaohongshu.md",
             "knowledge/platforms/douyin.md",

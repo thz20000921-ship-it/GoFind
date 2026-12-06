@@ -242,3 +242,17 @@ V2 在 **2026-11-16** 用渲染浏览器重核 S01、S07，并新增技术来源
 - 原项目：[README](https://github.com/gomarble-ai/marketing-agent)。通过 GitHub 工具读取了当前 README。
 - 类型：供应商相关实现，作者自述。
 - 参考：广告账户能力与明确变更边界的已有供给。未登录、购买或执行任何广告动作，不将其范围/效果宣称写成实测事实。
+
+<a id="s30"></a>
+### S30 · op7418/Humanizer-zh（MIT）
+
+- 原项目：[SKILL.md](https://github.com/op7418/Humanizer-zh/blob/main/SKILL.md)（上游参考 `blader/humanizer` 与 `hardikpandya/stop-slop`）。2026-12-06 直接读取公开仓库 `SKILL.md` 全文与 MIT 许可声明。
+- 支持范围：提取其“事实与确定度守恒优先于润色”的编辑底线，以及铺垫代陈述、假对比（“不仅…更是…”）、拔高套话、动词虚化（“进行+动词”）等模板化病灶检查逻辑，结合真人出镜场景重写进本仓库口播精工方法。
+- 边界：原项目面向书面文本润色，不能直接解决产品实际操作流程核对或镜头呼吸停顿，也不用于承诺绕过任何检测器。
+
+<a id="s31"></a>
+### S31 · linwanjiu/short-video-copy（MIT）
+
+- 原项目：[short-video-copy](https://github.com/linwanjiu/short-video-copy)（含 `SKILL.md`、`presets/timing.md`、`presets/punctuation.md`、`presets/tones.md`、`scripts/timing.mjs`）。2026-12-06 直接读取公开仓库原件与 MIT 许可声明。
+- 支持范围：参考其按平台语速与标点停顿核算口播秒数的物理计时思路、单分句字数上限及断句气口规范，在本仓库独立实现 `scripts/calc_timing.py` 并增加 AI 套话词与真实流程对表约束。
+- 边界：未采用其“先盲出通用稿再追问四参数”的交互流程；本仓库坚持拍前先核准产品真实流程、买点与时长依据再动笔。

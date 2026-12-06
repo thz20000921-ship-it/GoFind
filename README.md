@@ -20,9 +20,9 @@
 | --- | --- | --- |
 | **1. 总控与菜单入口** | [AGENTS.md](AGENTS.md) · `README.md` | 「菜单」唤醒协议、六条铁骨防甩锅原则、全局分类路由 |
 | **2. 五步实战操盘卡** | `sops/` | [01-账号定位与起号基建](sops/01-账号定位与起号基建.md) · [02-选题矩阵与SEO排期](sops/02-选题矩阵与SEO排期.md) · [03-出脚本与获客钩子](sops/03-出脚本与获客钩子.md) · [04-审成品视频把关](sops/04-审成品视频把关.md) · [05-数据诊断与迭代决策](sops/05-数据诊断与迭代决策.md) |
-| **3. 获客专业知识库** | [knowledge/INDEX.md](knowledge/INDEX.md) | • `methods/`：11 张硬核获客方法卡（含 [0粉起号、三大卖货武器与小额投流总纲](knowledge/methods/account-matrix-playbook.md)、买点提炼、搜索意图、促买审片、定价算账、漏斗归因等）<br>• `platforms/`：[微信视频号深度专卡](knowledge/platforms/wechat.md)、[小红书](knowledge/platforms/xiaohongshu.md)、[抖音](knowledge/platforms/douyin.md) 及扩展平台卡<br>• [来源依据登记](knowledge/sources.md) |
+| **3. 获客专业知识库** | [knowledge/INDEX.md](knowledge/INDEX.md) | • `methods/`：12 张硬核获客方法卡（含 [0粉起号、三大卖货武器与小额投流总纲](knowledge/methods/account-matrix-playbook.md)、[真人顺嘴口播与双流程精工卡](knowledge/methods/spoken-script-craft.md)、买点提炼、搜索意图、定价算账、漏斗归因等）<br>• `platforms/`：[微信视频号深度专卡](knowledge/platforms/wechat.md)、[小红书](knowledge/platforms/xiaohongshu.md)、[抖音](knowledge/platforms/douyin.md) 及扩展平台卡<br>• [来源依据登记](knowledge/sources.md) |
 | **4. 模板与底线规范** | `templates/` · `docs/` | • `templates/`：[视频获客脚本与锁死审片单](templates/content-brief.md) · [业务底牌与进度板](templates/business.md) · [单次记录](templates/task.md)<br>• `docs/`：[操盘工作流](docs/operations.md) · [业务记忆](docs/memory.md) · [证据规则](docs/evidence.md) · [浏览器只读取证](docs/browser.md) · [工具选择](docs/tools.md) |
-| **5. 辅助脚本与工作台** | `scripts/` · `tests/` · `workspaces/` | • `scripts/`：`fetch_xhs.py`（免登录抓小红书/抖音对标原帖）· `check_project.py`（全仓链接与隐私检查）<br>• `tests/`：[操盘行为验收标准](tests/behavior-scenarios.md) 与 `test_project_check.py`<br>• `workspaces/`：本地私有业务工作台（Git 自动忽略，存放你每个产品的实时进度与战果） |
+| **5. 辅助脚本与工作台** | `scripts/` · `tests/` · `workspaces/` | • `scripts/`：`calc_timing.py`（口播物理秒数、断句气口与去 AI 套话硬检器）· `fetch_xhs.py`（抓小红书/抖音对标原帖）· `check_project.py`（全仓链接与隐私检查）<br>• `tests/`：[操盘行为验收标准](tests/behavior-scenarios.md) 与自动化单测<br>• `workspaces/`：本地私有业务工作台（Git 自动忽略，存放你每个产品的实时进度与战果） |
 
 ## 工程完整性检查
 
